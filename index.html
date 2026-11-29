@@ -26,7 +26,7 @@
       <strong>KINETIX FOCUS</strong>
       <span class="streak">Streak: 1 Day</span>
     </div>
-    <label>Exam Chuno</label>
+    <label>Select Exam</label>
     <select id="examSel" onchange="renderSubs()">
       <option value="IAT">IAT (Pure Science)</option>
       <option value="NEST">NEST (Pure Science)</option>
@@ -92,9 +92,9 @@
               <button class="gold-btn" onclick="startT('t-${i}')">Start</button>
             </div>
           </div>
-          <input id="lec-${i}" type="text" placeholder="Lecture name likho..." />
+          <input id="lec-${i}" type="text" placeholder="Enter lecture name..." />
           <label class="chk-row"><input id="done-${i}" type="checkbox" /> Completed</label>
-          <input id="dpp-${i}" type="text" placeholder="DPP name likho..." />
+          <input id="dpp-${i}" type="text" placeholder="Enter DPP name..." />
           <div class="q-grid">
             <input id="tot-${i}" type="number" min="0" placeholder="Total" />
             <input id="att-${i}" type="number" min="0" placeholder="Attempted" />
