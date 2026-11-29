@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kinetix Focus - Part 4</title>
+  <title>Kinetix Focus - Part 5</title>
   <style>
     body { background:#060a13; color:#f3f6fc; font-family:sans-serif; padding:16px; margin:0; }
     .box { background:#101a2e; border:1px solid #1f3154; border-radius:14px; padding:14px; margin-bottom:12px; }
@@ -11,11 +11,13 @@
     .streak { color:#16c784; font-weight:700; font-size:13px; }
     select, input[type="text"], input[type="number"] { width:100%; padding:9px; border-radius:9px; border:1px solid #2a406b; background:#070c17; color:#fff; margin-top:8px; box-sizing:border-box; }
     .gold-btn { background:#f5b727; color:#090d16; border:none; padding:8px 12px; border-radius:9px; font-weight:700; cursor:pointer; }
+    .save-btn { width:100%; margin-top:10px; }
     .sub-card { background:#070c17; border:1px solid #1c2c4a; padding:12px; border-radius:12px; margin-top:10px; }
     .sub-top { display:flex; justify-content:space-between; align-items:center; }
     .time { color:#16c784; font-weight:700; margin-right:10px; }
     .chk-row { display:flex; align-items:center; gap:8px; margin-top:8px; font-size:13px; }
     .q-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+    .log-item { background:#070c17; border-left:3px solid #f5b727; padding:9px; border-radius:8px; margin-top:8px; font-size:13px; }
   </style>
 </head>
 <body>
@@ -36,6 +38,11 @@
   </div>
 
   <div id="subArea"></div>
+
+  <div class="box" style="margin-top:12px;">
+    <strong>Saved Logs</strong>
+    <div id="logsArea"></div>
+  </div>
 
   <script>
     const map = {
@@ -59,6 +66,21 @@
       }, 1000);
     }
 
+    function saveEntry(i, sub) {
+      const lec = document.getElementById("lec-" + i).value.trim() || "No Lecture";
+      const done = document.getElementById("done-" + i).checked ? "Completed" : "Pending";
+      const dpp = document.getElementById("dpp-" + i).value.trim() || "No DPP";
+      const tot = document.getElementById("tot-" + i).value || "0";
+      const att = document.getElementById("att-" + i).value || "0";
+      const skp = document.getElementById("skp-" + i).value || "0";
+      const tVal = document.getElementById("t-" + i).textContent;
+
+      const row = document.createElement("div");
+      row.className = "log-item";
+      row.textContent = sub + " (" + tVal + ") | " + lec + " [" + done + "] | " + dpp + " (" + att + "/" + tot + ", Skipped: " + skp + ")";
+      document.getElementById("logsArea").prepend(row);
+    }
+
     function renderSubs() {
       const list = map[document.getElementById("examSel").value] || [];
       document.getElementById("subArea").innerHTML = list.map((s, i) => `
@@ -70,14 +92,15 @@
               <button class="gold-btn" onclick="startT('t-${i}')">Start</button>
             </div>
           </div>
-          <input type="text" placeholder="Lecture name likho..." />
-          <label class="chk-row"><input type="checkbox" /> Completed</label>
-          <input type="text" placeholder="DPP name likho..." />
+          <input id="lec-${i}" type="text" placeholder="Lecture name likho..." />
+          <label class="chk-row"><input id="done-${i}" type="checkbox" /> Completed</label>
+          <input id="dpp-${i}" type="text" placeholder="DPP name likho..." />
           <div class="q-grid">
-            <input type="number" min="0" placeholder="Total" />
-            <input type="number" min="0" placeholder="Attempted" />
-            <input type="number" min="0" placeholder="Skipped" />
+            <input id="tot-${i}" type="number" min="0" placeholder="Total" />
+            <input id="att-${i}" type="number" min="0" placeholder="Attempted" />
+            <input id="skp-${i}" type="number" min="0" placeholder="Skipped" />
           </div>
+          <button class="gold-btn save-btn" onclick="saveEntry(${i}, '${s}')">Save Log</button>
         </div>
       `).join("");
     }
