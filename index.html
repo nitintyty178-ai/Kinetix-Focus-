@@ -3,56 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kinetix Focus - Part 1</title>
+  <title>Kinetix Focus - Part 2</title>
   <style>
-    body {
-      background: #060a13;
-      color: #f3f6fc;
-      font-family: sans-serif;
-      padding: 16px;
-      margin: 0;
-    }
-    .box {
-      background: #101a2e;
-      border: 1px solid #1f3154;
-      border-radius: 14px;
-      padding: 14px;
-    }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .streak {
-      color: #16c784;
-      font-weight: 700;
-      font-size: 13px;
-    }
-    select {
-      width: 100%;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid #2a406b;
-      background: #070c17;
-      color: #ffffff;
-      margin-top: 6px;
-      margin-bottom: 12px;
-    }
-    .gold-btn {
-      background: #f5b727;
-      color: #090d16;
-      border: none;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    #selectedInfo {
-      margin-top: 12px;
-      color: #8fb4ff;
-      font-size: 14px;
-    }
+    body { background:#060a13; color:#f3f6fc; font-family:sans-serif; padding:16px; margin:0; }
+    .box { background:#101a2e; border:1px solid #1f3154; border-radius:14px; padding:14px; margin-bottom:12px; }
+    .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .streak { color:#16c784; font-weight:700; font-size:13px; }
+    select { width:100%; padding:10px; border-radius:10px; border:1px solid #2a406b; background:#070c17; color:#fff; margin-top:6px; }
+    .gold-btn { background:#f5b727; color:#090d16; border:none; padding:8px 12px; border-radius:9px; font-weight:700; cursor:pointer; }
+    .sub-row { display:flex; justify-content:space-between; align-items:center; background:#070c17; padding:10px; border-radius:10px; margin-top:8px; }
+    .time { color:#16c784; font-weight:700; margin-right:10px; }
   </style>
 </head>
 <body>
@@ -61,25 +21,54 @@
       <strong>KINETIX FOCUS</strong>
       <span class="streak">Streak: 1 Day</span>
     </div>
-
-    <label>Category / Exam Chuno</label>
-    <select id="examSelect">
-      <option value="Pure Science - IAT / NEST">Pure Science - IAT / NEST</option>
-      <option value="Engineering - JEE">Engineering - JEE</option>
-      <option value="Medical - NEET">Medical - NEET</option>
-      <option value="Civil Services - UPSC">Civil Services - UPSC</option>
-      <option value="School Level - Boards">School Level - Boards</option>
+    <label>Exam Chuno</label>
+    <select id="examSel" onchange="renderSubs()">
+      <option value="IAT">IAT (Pure Science)</option>
+      <option value="NEST">NEST (Pure Science)</option>
+      <option value="JEE">JEE (Engineering)</option>
+      <option value="NEET">NEET (Medical)</option>
+      <option value="UPSC">UPSC (Civil Services)</option>
+      <option value="BOARD">School Boards</option>
     </select>
-
-    <button class="gold-btn" onclick="showSelected()">Confirm Goal</button>
-    <div id="selectedInfo"></div>
   </div>
 
+  <div id="subArea"></div>
+
   <script>
-    function showSelected() {
-      const val = document.getElementById("examSelect").value;
-      document.getElementById("selectedInfo").textContent = "Selected: " + val;
+    const map = {
+      IAT: ["Physics", "Chemistry", "Mathematics", "Biology"],
+      NEST: ["Physics", "Chemistry", "Mathematics", "Biology"],
+      JEE: ["Physics", "Chemistry", "Mathematics"],
+      NEET: ["Physics", "Chemistry", "Botany", "Zoology"],
+      UPSC: ["GS Paper 1", "GS Paper 2", "GS Paper 3", "CSAT"],
+      BOARD: ["Physics", "Chemistry", "Mathematics", "English"]
+    };
+    let iv = null, sec = 0, activeId = null;
+
+    function startT(id) {
+      if (iv) clearInterval(iv);
+      if (activeId) document.getElementById(activeId).textContent = "0s";
+      activeId = id;
+      sec = 0;
+      iv = setInterval(() => {
+        sec++;
+        document.getElementById(id).textContent = sec + "s";
+      }, 1000);
     }
+
+    function renderSubs() {
+      const list = map[document.getElementById("examSel").value] || [];
+      document.getElementById("subArea").innerHTML = list.map((s, i) => `
+        <div class="sub-row">
+          <strong>${s}</strong>
+          <div>
+            <span class="time" id="t-${i}">0s</span>
+            <button class="gold-btn" onclick="startT('t-${i}')">Start</button>
+          </div>
+        </div>
+      `).join("");
+    }
+    renderSubs();
   </script>
 </body>
 </html>
