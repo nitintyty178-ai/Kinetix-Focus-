@@ -3,18 +3,131 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kinetix Focus Test</title>
+  <title>Kinetix Focus - Part 5</title>
   <style>
     body { background: #060a13; color: #f3f6fc; font-family: sans-serif; padding: 16px; margin: 0; }
-    .box { background: #101a2e; border: 1px solid #1f3154; border-radius: 14px; padding: 14px; }
-    button { background: #f5b727; color: #090d16; border: none; padding: 8px 12px; border-radius: 9px; font-weight: 700; margin-top: 10px; }
+    .box { background: #101a2e; border: 1px solid #1f3154; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .streak { color: #16c784; font-weight: 700; font-size: 13px; }
+    select, input[type="text"], input[type="number"] { width: 100%; padding: 9px; border-radius: 9px; border: 1px solid #2a406b; background: #070c17; color: #fff; margin-top: 8px; box-sizing: border-box; }
+    .gold-btn { background: #f5b727; color: #090d16; border: none; padding: 8px 12px; border-radius: 9px; font-weight: 700; cursor: pointer; }
+    .save-btn { width: 100%; margin-top: 10px; }
+    .sub-card { background: #070c17; border: 1px solid #1c2c4a; padding: 12px; border-radius: 12px; margin-top: 10px; }
+    .sub-top { display: flex; justify-content: space-between; align-items: center; }
+    .time { color: #16c784; font-weight: 700; margin-right: 10px; }
+    .chk-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
+    .q-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .log-item { background: #070c17; border-left: 3px solid #f5b727; padding: 9px; border-radius: 8px; margin-top: 8px; font-size: 13px; word-break: break-word; }
   </style>
 </head>
 <body>
   <div class="box">
-    <strong>KINETIX FOCUS</strong>
-    <p id="msg">Browser rendering check</p>
-    <button type="button" onclick="document.getElementById('msg').textContent = 'JavaScript is working'">Test Button</button>
+    <div class="top">
+      <strong>KINETIX FOCUS</strong>
+      <span class="streak">Streak: 1 Day</span>
+    </div>
+    <label for="examSel">Select Exam</label>
+    <select id="examSel" onchange="renderSubs()">
+      <option value="IAT">IAT (Pure Science)</option>
+      <option value="NEST">NEST (Pure Science)</option>
+      <option value="JEE">JEE (Engineering)</option>
+      <option value="NEET">NEET (Medical)</option>
+      <option value="UPSC">UPSC (Civil Services)</option>
+      <option value="BOARD">School Boards</option>
+    </select>
   </div>
+
+  <div id="subArea"></div>
+
+  <div class="box" style="margin-top: 12px;">
+    <strong>Saved Logs</strong>
+    <div id="logsArea"></div>
+  </div>
+
+  <script>
+    const subjectMap = {
+      IAT: ["Physics", "Chemistry", "Mathematics", "Biology"],
+      NEST: ["Physics", "Chemistry", "Mathematics", "Biology"],
+      JEE: ["Physics", "Chemistry", "Mathematics"],
+      NEET: ["Physics", "Chemistry", "Botany", "Zoology"],
+      UPSC: ["GS Paper 1", "GS Paper 2", "GS Paper 3", "CSAT"],
+      BOARD: ["Physics", "Chemistry", "Mathematics", "English"]
+    };
+
+    let timerInterval = null;
+    let secondsElapsed = 0;
+    let activeTimerId = null;
+
+    function startTimer(id) {
+      if (timerInterval) clearInterval(timerInterval);
+      if (activeTimerId) {
+        const prevEl = document.getElementById(activeTimerId);
+        if (prevEl) prevEl.textContent = "0s";
+      }
+      activeTimerId = id;
+      secondsElapsed = 0;
+      timerInterval = setInterval(function () {
+        secondsElapsed += 1;
+        const currEl = document.getElementById(id);
+        if (currEl) currEl.textContent = secondsElapsed + "s";
+      }, 1000);
+    }
+
+    function saveEntry(idx, subName) {
+      const lecEl = document.getElementById("lec-" + idx);
+      const doneEl = document.getElementById("done-" + idx);
+      const dppEl = document.getElementById("dpp-" + idx);
+      const totEl = document.getElementById("tot-" + idx);
+      const attEl = document.getElementById("att-" + idx);
+      const skpEl = document.getElementById("skp-" + idx);
+      const timeEl = document.getElementById("t-" + idx);
+      const logsArea = document.getElementById("logsArea");
+
+      const lec = lecEl && lecEl.value.trim() ? lecEl.value.trim() : "No Lecture";
+      const done = doneEl && doneEl.checked ? "Completed" : "Pending";
+      const dpp = dppEl && dppEl.value.trim() ? dppEl.value.trim() : "No DPP";
+      const tot = totEl && totEl.value !== "" ? totEl.value : "0";
+      const att = attEl && attEl.value !== "" ? attEl.value : "0";
+      const skp = skpEl && skpEl.value !== "" ? skpEl.value : "0";
+      const tVal = timeEl ? timeEl.textContent : "0s";
+
+      const row = document.createElement("div");
+      row.className = "log-item";
+      row.textContent = subName + " (" + tVal + ") | " + lec + " [" + done + "] | " + dpp + " (" + att + "/" + tot + ", Skipped: " + skp + ")";
+      logsArea.prepend(row);
+    }
+
+    function renderSubs() {
+      const selectedExam = document.getElementById("examSel").value;
+      const list = subjectMap[selectedExam] || [];
+      const area = document.getElementById("subArea");
+
+      area.innerHTML = list.map(function (sub, idx) {
+        const safeAttr = sub.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        return (
+          '<div class="sub-card">' +
+            '<div class="sub-top">' +
+              '<strong>' + sub + '</strong>' +
+              '<div>' +
+                '<span class="time" id="t-' + idx + '">0s</span>' +
+                '<button class="gold-btn" type="button" onclick="startTimer(\'t-' + idx + '\')">Start</button>' +
+              '</div>' +
+            '</div>' +
+            '<input id="lec-' + idx + '" type="text" placeholder="Enter lecture name..." />' +
+            '<label class="chk-row"><input id="done-' + idx + '" type="checkbox" /> Completed</label>' +
+            '<input id="dpp-' + idx + '" type="text" placeholder="Enter DPP name..." />' +
+            '<div class="q-grid">' +
+              '<input id="tot-' + idx + '" type="number" min="0" placeholder="Total" />' +
+              '<input id="att-' + idx + '" type="number" min="0" placeholder="Attempted" />' +
+              '<input id="skp-' + idx + '" type="number" min="0" placeholder="Skipped" />' +
+            '</div>' +
+            '<button class="gold-btn save-btn" type="button" data-sub="' + safeAttr + '" onclick="saveEntry(' + idx + ', this.dataset.sub)">Save Log</button>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    renderSubs();
+  </script>
 </body>
 </html>
