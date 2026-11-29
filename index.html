@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kinetix Focus - Part 2</title>
+  <title>Kinetix Focus - Part 3</title>
   <style>
     body { background:#060a13; color:#f3f6fc; font-family:sans-serif; padding:16px; margin:0; }
     .box { background:#101a2e; border:1px solid #1f3154; border-radius:14px; padding:14px; margin-bottom:12px; }
     .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
     .streak { color:#16c784; font-weight:700; font-size:13px; }
-    select { width:100%; padding:10px; border-radius:10px; border:1px solid #2a406b; background:#070c17; color:#fff; margin-top:6px; }
+    select, input[type="text"] { width:100%; padding:9px; border-radius:9px; border:1px solid #2a406b; background:#070c17; color:#fff; margin-top:8px; box-sizing:border-box; }
     .gold-btn { background:#f5b727; color:#090d16; border:none; padding:8px 12px; border-radius:9px; font-weight:700; cursor:pointer; }
-    .sub-row { display:flex; justify-content:space-between; align-items:center; background:#070c17; padding:10px; border-radius:10px; margin-top:8px; }
+    .sub-card { background:#070c17; border:1px solid #1c2c4a; padding:12px; border-radius:12px; margin-top:10px; }
+    .sub-top { display:flex; justify-content:space-between; align-items:center; }
     .time { color:#16c784; font-weight:700; margin-right:10px; }
+    .chk-row { display:flex; align-items:center; gap:8px; margin-top:8px; font-size:13px; }
   </style>
 </head>
 <body>
@@ -59,12 +61,16 @@
     function renderSubs() {
       const list = map[document.getElementById("examSel").value] || [];
       document.getElementById("subArea").innerHTML = list.map((s, i) => `
-        <div class="sub-row">
-          <strong>${s}</strong>
-          <div>
-            <span class="time" id="t-${i}">0s</span>
-            <button class="gold-btn" onclick="startT('t-${i}')">Start</button>
+        <div class="sub-card">
+          <div class="sub-top">
+            <strong>${s}</strong>
+            <div>
+              <span class="time" id="t-${i}">0s</span>
+              <button class="gold-btn" onclick="startT('t-${i}')">Start</button>
+            </div>
           </div>
+          <input type="text" placeholder="Lecture name likho..." />
+          <label class="chk-row"><input type="checkbox" /> Completed</label>
         </div>
       `).join("");
     }
@@ -72,3 +78,4 @@
   </script>
 </body>
 </html>
+
