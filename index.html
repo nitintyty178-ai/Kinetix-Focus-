@@ -27,7 +27,7 @@
       <span class="streak">Streak: 1 Day</span>
     </div>
     <label for="examSel">Select Exam</label>
-    <select id="examSel" onchange="renderSubs()">
+    <select id="examSel">
       <option value="IAT">IAT (Pure Science)</option>
       <option value="NEST">NEST (Pure Science)</option>
       <option value="JEE">JEE (Engineering)</option>
@@ -56,77 +56,122 @@
 
     let timerInterval = null;
     let secondsElapsed = 0;
-    let activeTimerId = null;
+    let activeTimeEl = null;
 
-    function startTimer(id) {
+    function startTimer(timeEl) {
       if (timerInterval) clearInterval(timerInterval);
-      if (activeTimerId) {
-        const prevEl = document.getElementById(activeTimerId);
-        if (prevEl) prevEl.textContent = "0s";
-      }
-      activeTimerId = id;
+      if (activeTimeEl) activeTimeEl.textContent = "0s";
+      activeTimeEl = timeEl;
       secondsElapsed = 0;
+      timeEl.textContent = "0s";
       timerInterval = setInterval(function () {
         secondsElapsed += 1;
-        const currEl = document.getElementById(id);
-        if (currEl) currEl.textContent = secondsElapsed + "s";
+        timeEl.textContent = secondsElapsed + "s";
       }, 1000);
     }
 
-    function saveEntry(idx, subName) {
-      const lecEl = document.getElementById("lec-" + idx);
-      const doneEl = document.getElementById("done-" + idx);
-      const dppEl = document.getElementById("dpp-" + idx);
-      const totEl = document.getElementById("tot-" + idx);
-      const attEl = document.getElementById("att-" + idx);
-      const skpEl = document.getElementById("skp-" + idx);
-      const timeEl = document.getElementById("t-" + idx);
-      const logsArea = document.getElementById("logsArea");
-
-      const lec = lecEl && lecEl.value.trim() ? lecEl.value.trim() : "No Lecture";
-      const done = doneEl && doneEl.checked ? "Completed" : "Pending";
-      const dpp = dppEl && dppEl.value.trim() ? dppEl.value.trim() : "No DPP";
-      const tot = totEl && totEl.value !== "" ? totEl.value : "0";
-      const att = attEl && attEl.value !== "" ? attEl.value : "0";
-      const skp = skpEl && skpEl.value !== "" ? skpEl.value : "0";
-      const tVal = timeEl ? timeEl.textContent : "0s";
-
-      const row = document.createElement("div");
-      row.className = "log-item";
-      row.textContent = subName + " (" + tVal + ") | " + lec + " [" + done + "] | " + dpp + " (" + att + "/" + tot + ", Skipped: " + skp + ")";
-      logsArea.prepend(row);
-    }
-
     function renderSubs() {
-      const selectedExam = document.getElementById("examSel").value;
-      const list = subjectMap[selectedExam] || [];
-      const area = document.getElementById("subArea");
+      const examSel = document.getElementById("examSel");
+      const subArea = document.getElementById("subArea");
+      const logsArea = document.getElementById("logsArea");
+      const list = subjectMap[examSel.value] || [];
 
-      area.innerHTML = list.map(function (sub, idx) {
-        const safeAttr = sub.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-        return (
-          '<div class="sub-card">' +
-            '<div class="sub-top">' +
-              '<strong>' + sub + '</strong>' +
-              '<div>' +
-                '<span class="time" id="t-' + idx + '">0s</span>' +
-                '<button class="gold-btn" type="button" onclick="startTimer(\'t-' + idx + '\')">Start</button>' +
-              '</div>' +
-            '</div>' +
-            '<input id="lec-' + idx + '" type="text" placeholder="Enter lecture name..." />' +
-            '<label class="chk-row"><input id="done-' + idx + '" type="checkbox" /> Completed</label>' +
-            '<input id="dpp-' + idx + '" type="text" placeholder="Enter DPP name..." />' +
-            '<div class="q-grid">' +
-              '<input id="tot-' + idx + '" type="number" min="0" placeholder="Total" />' +
-              '<input id="att-' + idx + '" type="number" min="0" placeholder="Attempted" />' +
-              '<input id="skp-' + idx + '" type="number" min="0" placeholder="Skipped" />' +
-            '</div>' +
-            '<button class="gold-btn save-btn" type="button" data-sub="' + safeAttr + '" onclick="saveEntry(' + idx + ', this.dataset.sub)">Save Log</button>' +
-          '</div>'
-        );
-      }).join("");
+      subArea.textContent = "";
+
+      list.forEach(function (subName) {
+        const card = document.createElement("div");
+        card.className = "sub-card";
+
+        const top = document.createElement("div");
+        top.className = "sub-top";
+
+        const title = document.createElement("strong");
+        title.textContent = subName;
+
+        const right = document.createElement("div");
+        const timeEl = document.createElement("span");
+        timeEl.className = "time";
+        timeEl.textContent = "0s";
+
+        const startBtn = document.createElement("button");
+        startBtn.type = "button";
+        startBtn.className = "gold-btn";
+        startBtn.textContent = "Start";
+        startBtn.addEventListener("click", function () {
+          startTimer(timeEl);
+        });
+
+        right.appendChild(timeEl);
+        right.appendChild(startBtn);
+        top.appendChild(title);
+        top.appendChild(right);
+
+        const lecInput = document.createElement("input");
+        lecInput.type = "text";
+        lecInput.placeholder = "Enter lecture name...";
+
+        const chkLabel = document.createElement("label");
+        chkLabel.className = "chk-row";
+        const chkBox = document.createElement("input");
+        chkBox.type = "checkbox";
+        chkLabel.appendChild(chkBox);
+        chkLabel.appendChild(document.createTextNode(" Completed"));
+
+        const dppInput = document.createElement("input");
+        dppInput.type = "text";
+        dppInput.placeholder = "Enter DPP name...";
+
+        const qGrid = document.createElement("div");
+        qGrid.className = "q-grid";
+
+        const totInput = document.createElement("input");
+        totInput.type = "number";
+        totInput.min = "0";
+        totInput.placeholder = "Total";
+
+        const attInput = document.createElement("input");
+        attInput.type = "number";
+        attInput.min = "0";
+        attInput.placeholder = "Attempted";
+
+        const skpInput = document.createElement("input");
+        skpInput.type = "number";
+        skpInput.min = "0";
+        skpInput.placeholder = "Skipped";
+
+        qGrid.appendChild(totInput);
+        qGrid.appendChild(attInput);
+        qGrid.appendChild(skpInput);
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "gold-btn save-btn";
+        saveBtn.textContent = "Save Log";
+        saveBtn.addEventListener("click", function () {
+          const lec = lecInput.value.trim() || "No Lecture";
+          const status = chkBox.checked ? "Completed" : "Pending";
+          const dpp = dppInput.value.trim() || "No DPP";
+          const tot = totInput.value !== "" ? totInput.value : "0";
+          const att = attInput.value !== "" ? attInput.value : "0";
+          const skp = skpInput.value !== "" ? skpInput.value : "0";
+
+          const row = document.createElement("div");
+          row.className = "log-item";
+          row.textContent = subName + " (" + timeEl.textContent + ") | " + lec + " [" + status + "] | " + dpp + " (" + att + "/" + tot + ", Skipped: " + skp + ")";
+          logsArea.prepend(row);
+        });
+
+        card.appendChild(top);
+        card.appendChild(lecInput);
+        card.appendChild(chkLabel);
+        card.appendChild(dppInput);
+        card.appendChild(qGrid);
+        card.appendChild(saveBtn);
+        subArea.appendChild(card);
+      });
     }
 
+    document.getElementById("examSel").addEventListener("change", renderSubs);
     renderSubs();
   </script>
 </body>
