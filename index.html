@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinetix Focus - Part 1</title>
+  <style>
+    body {
+      background: #060a13;
+      color: #f3f6fc;
+      font-family: sans-serif;
+      padding: 16px;
+      margin: 0;
+    }
+    .box {
+      background: #101a2e;
+      border: 1px solid #1f3154;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .streak {
+      color: #16c784;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #2a406b;
+      background: #070c17;
+      color: #ffffff;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+    .gold-btn {
+      background: #f5b727;
+      color: #090d16;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #selectedInfo {
+      margin-top: 12px;
+      color: #8fb4ff;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="top">
+      <strong>KINETIX FOCUS</strong>
+      <span class="streak">Streak: 1 Day</span>
+    </div>
+
+    <label>Category / Exam Chuno</label>
+    <select id="examSelect">
+      <option value="Pure Science - IAT / NEST">Pure Science - IAT / NEST</option>
+      <option value="Engineering - JEE">Engineering - JEE</option>
+      <option value="Medical - NEET">Medical - NEET</option>
+      <option value="Civil Services - UPSC">Civil Services - UPSC</option>
+      <option value="School Level - Boards">School Level - Boards</option>
+    </select>
+
+    <button class="gold-btn" onclick="showSelected()">Confirm Goal</button>
+    <div id="selectedInfo"></div>
+  </div>
+
+  <script>
+    function showSelected() {
+      const val = document.getElementById("examSelect").value;
+      document.getElementById("selectedInfo").textContent = "Selected: " + val;
+    }
+  </script>
+</body>
+</html>
