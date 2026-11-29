@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kinetix Focus - Part 4</title>
+  <title>Kinetix Focus - Part 5</title>
   <style>
     body {
       background: #060a13;
@@ -51,6 +51,10 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .save-btn {
+      width: 100%;
+      margin-top: 10px;
+    }
     .sub-card {
       background: #070c17;
       border: 1px solid #1c2c4a;
@@ -80,92 +84,10 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
-  </style>
-</head>
-<body>
-  <div class="box">
-    <div class="top">
-      <strong>KINETIX FOCUS</strong>
-      <span class="streak">Streak: 1 Day</span>
-    </div>
-    <label for="examSel">Select Exam</label>
-    <select id="examSel" onchange="renderSubs()">
-      <option value="IAT">IAT (Pure Science)</option>
-      <option value="NEST">NEST (Pure Science)</option>
-      <option value="JEE">JEE (Engineering)</option>
-      <option value="NEET">NEET (Medical)</option>
-      <option value="UPSC">UPSC (Civil Services)</option>
-      <option value="BOARD">School Boards</option>
-    </select>
-  </div>
-
-  <div id="subArea"></div>
-
-  <script>
-    const subjectMap = {
-      IAT: ["Physics", "Chemistry", "Mathematics", "Biology"],
-      NEST: ["Physics", "Chemistry", "Mathematics", "Biology"],
-      JEE: ["Physics", "Chemistry", "Mathematics"],
-      NEET: ["Physics", "Chemistry", "Botany", "Zoology"],
-      UPSC: ["GS Paper 1", "GS Paper 2", "GS Paper 3", "CSAT"],
-      BOARD: ["Physics", "Chemistry", "Mathematics", "English"]
-    };
-
-    let timerInterval = null;
-    let secondsElapsed = 0;
-    let activeTimerId = null;
-
-    function startTimer(id) {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-      }
-      if (activeTimerId) {
-        const prevEl = document.getElementById(activeTimerId);
-        if (prevEl) {
-          prevEl.textContent = "0s";
-        }
-      }
-      activeTimerId = id;
-      secondsElapsed = 0;
-      timerInterval = setInterval(function () {
-        secondsElapsed += 1;
-        const currEl = document.getElementById(id);
-        if (currEl) {
-          currEl.textContent = secondsElapsed + "s";
-        }
-      }, 1000);
-    }
-
-    function renderSubs() {
-      const selectedExam = document.getElementById("examSel").value;
-      const list = subjectMap[selectedExam] || [];
-      const area = document.getElementById("subArea");
-
-      area.innerHTML = list.map(function (sub, idx) {
-        const safeSub = sub.replace(/'/g, "\\'");
-        return (
-          '<div class="sub-card">' +
-            '<div class="sub-top">' +
-              '<strong>' + safeSub + '</strong>' +
-              '<div>' +
-                '<span class="time" id="t-' + idx + '">0s</span>' +
-                '<button class="gold-btn" type="button" onclick="startTimer(\'t-' + idx + '\')">Start</button>' +
-              '</div>' +
-            '</div>' +
-            '<input id="lec-' + idx + '" type="text" placeholder="Enter lecture name..." />' +
-            '<label class="chk-row"><input id="done-' + idx + '" type="checkbox" /> Completed</label>' +
-            '<input id="dpp-' + idx + '" type="text" placeholder="Enter DPP name..." />' +
-            '<div class="q-grid">' +
-              '<input id="tot-' + idx + '" type="number" min="0" placeholder="Total" />' +
-              '<input id="att-' + idx + '" type="number" min="0" placeholder="Attempted" />' +
-              '<input id="skp-' + idx + '" type="number" min="0" placeholder="Skipped" />' +
-            '</div>' +
-          '</div>'
-        );
-      }).join("");
-    }
-
-    renderSubs();
-  </script>
-</body>
-</html>
+    .log-item {
+      background: #070c17;
+      border-left: 3px solid #f5b727;
+      padding: 9px;
+      border-radius: 8px;
+      margin-
+      
